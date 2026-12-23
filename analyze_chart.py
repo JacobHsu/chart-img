@@ -1,4 +1,5 @@
 import os
+import re
 import datetime
 import requests
 import base64
@@ -17,7 +18,7 @@ SYMBOL = os.getenv("SYMBOL", "ETHUSDT") # Default symbol
 INTERVAL = os.getenv("INTERVAL", "1h")  # Default interval
 
 NVIDIA_BASE_URL = "https://integrate.api.nvidia.com/v1"
-NVIDIA_MODEL = "meta/llama-3.3-70b-instruct"
+NVIDIA_MODEL = os.getenv("NVIDIA_MODEL", "qwen/qwen4-35b-a3b")
 
 def check_config():
     missing = []
@@ -213,7 +214,8 @@ MACD={ind["macd"]} | Signal={ind["signal"]} | Histogram={ind["histogram"]}
             temperature=0.1,
             max_tokens=1024,
         )
-        analysis = response.choices[0].message.content
+        analysis = response.choices[0].message.content or ""
+        analysis = re.sub(r"<think>.*?</think>", "", analysis, flags=re.S).strip()
         print("Analysis complete.")
         return analysis
     except Exception as e:
